@@ -11,11 +11,14 @@ const pob = JSON.parse(process.argv[2]);
 
 function send(msg) { process.send(msg); }
 
-const kernel32 = koffi.load("kernel32.dll");
-const SetDllDirectoryW = kernel32.func("int __stdcall SetDllDirectoryW(const char16_t *path)");
-SetDllDirectoryW(pob.dlls); // PoB's own DLLs (zlib1, lua-utf8, VC runtime)
-
-const lib = koffi.load(path.join(pob.dlls, "lua51.dll"));
+const windows = process.platform === "win32";
+if (windows) {
+  const kernel32 = koffi.load("kernel32.dll");
+  const SetDllDirectoryW = kernel32.func("int __stdcall SetDllDirectoryW(const char16_t *path)");
+  SetDllDirectoryW(pob.dlls); // PoB's own DLLs (zlib1, lua-utf8, VC runtime)
+}
+// Elsewhere, a LuaJIT built for this machine (scripts/setup-linux.sh)
+const lib = koffi.load(windows ? path.join(pob.dlls, "lua51.dll") : process.env.POB_MCP_LUAJIT || "libluajit-5.1.so.2");
 const luaL_newstate = lib.func("void *luaL_newstate()");
 const luaL_openlibs = lib.func("void luaL_openlibs(void *L)");
 const luaL_loadbuffer = lib.func("int luaL_loadbuffer(void *L, const char *buff, size_t sz, const char *name)");
@@ -57,6 +60,8 @@ run(`
   local quiet = os.getenv("POB_MCP_DEBUG") ~= "1"
   print = function(...) if not quiet then local t = {} for i = 1, select("#", ...) do t[i] = tostring((select(i, ...))) end io.stderr:write(table.concat(t, "\\t"), "\\n") end end
 `, "preamble", fwd(pob.runtime), fwd(pob.dlls));
+
+if (!windows) run(`dofile(...)`, "linux", path.join(here, "lua", "linux.lua"));
 
 const wrapper = fs.readFileSync(path.join(pob.shim, "HeadlessWrapper.lua"), "utf8")
   .replace(/^#@/, "--")

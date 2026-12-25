@@ -86,7 +86,7 @@ export function locatePob(folder) {
   }
   const elsewhere = windows.pobFolder();
   if (elsewhere && pobExe(elsewhere) && candidateAt(elsewhere)) return candidateAt(elsewhere);
-  if (process.platform !== "win32") throw new Error("Path of Building is a Windows program: this server currently supports Windows only.");
+  if (process.platform !== "win32") throw new Error("No Path of Building (PoE2) source here: run scripts/setup-linux.sh, or set POB_MCP_POB_DIR to a checkout of PathOfBuilding-PoE2.");
   throw new Error(`Path of Building (PoE2) is not installed on this PC, and PoB Verdict computes nothing without it. Tell the player first: download PathOfBuildingCommunity-PoE2-Setup.exe from ${DOWNLOAD}, install it, then say so here (nothing else to set up). If it is already on the PC (a portable version), call pob_update with its folder.`);
 }
 

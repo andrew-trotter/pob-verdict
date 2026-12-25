@@ -50,7 +50,7 @@ test("versions compare by number, not as text; a weekly beta counts as its relea
 
 test("without a PoB, the player is told to download it, even when a copy is there", async () => {
   copy("v" + LAST_TESTED, LAST_TESTED, 1);
-  await assert.rejects(choosePob(), /not installed on this PC.*Tell the player first: download .*github\.com\/PathOfBuildingCommunity\/PathOfBuilding-PoE2\/releases/s);
+  await assert.rejects(choosePob(), process.platform !== "win32" ? /setup-linux\.sh/ : /not installed on this PC.*Tell the player first: download .*github\.com\/PathOfBuildingCommunity\/PathOfBuilding-PoE2\/releases/s);
 });
 
 test("the installed PoB is the one that runs, and an old one is named as such", async () => {
