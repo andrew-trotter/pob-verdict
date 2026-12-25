@@ -8,6 +8,7 @@ on:
 permissions: { contents: write, issues: write }
 jobs:
   canary:
+    if: github.repository == 'Swih/pob-verdict' # it commits to main: not in this fork
     runs-on: windows-latest
     strategy:
       fail-fast: false
