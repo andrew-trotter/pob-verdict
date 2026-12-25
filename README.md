@@ -1,3 +1,7 @@
+> **This is a fork of [Swih/pob-verdict](https://github.com/Swih/pob-verdict)** that also runs on Linux ([docs/LINUX.md](docs/LINUX.md)),
+> rechecks a plan in full (`pob_verify`) and searches items, supports and passives together (`pob_plan_upgrades`).
+> For Windows, use the original. Builds and player data are never kept here ([AGENTS.md](AGENTS.md)).
+
 <p align="center"><img src="docs/banner.jpg" width="100%" alt="On a rock above a stormy sea, The Hammer of Faith is the beam of a pair of scales: Mageblood in one pan, Headhunter in the other, heavier, and Kalandra's Touch below. PoB Verdict is carved in the rock."></p>
 
 # PoB Verdict: ask an AI about your Path of Exile 2 build
