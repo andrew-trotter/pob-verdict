@@ -13,6 +13,7 @@ HERE=$(cd "$(dirname "$0")/.." && pwd)
 
 for c in git make cc node npm; do command -v "$c" >/dev/null || { echo "Missing: $c" >&2; exit 1; }; done
 [ "$(node -p 'process.arch')" = x64 ] || { echo "Node.js x64 is needed" >&2; exit 1; }
+NODE=$(node -p process.execPath) # the program itself: a version manager's shim can change with the folder
 umask 077 # builds are kept here: for this user only
 mkdir -p "$DATA/builds" "$DATA/pob" "$BIN"
 
@@ -58,7 +59,7 @@ export POB_MCP_BUILDS_DIR="\${POB_MCP_BUILDS_DIR:-$DATA/builds}"
 export POB_MCP_POB_DIR="\${POB_MCP_POB_DIR:-$POB}"
 export POB_MCP_LUAJIT="\${POB_MCP_LUAJIT:-$LJ/lib/libluajit-5.1.so.2}"
 export POB_MCP_OFFLINE="\${POB_MCP_OFFLINE:-1}"
-exec nice -n 5 "$(command -v node)" "$APP/src/server.mjs"
+exec nice -n 5 "$NODE" "$APP/src/server.mjs"
 RUN
 chmod 755 "$BIN/pob-verdict.new"; mv "$BIN/pob-verdict.new" "$BIN/pob-verdict"
 echo "Ready: $BIN/pob-verdict (commit $(echo "$COMMIT" | cut -c1-9), builds in $DATA/builds)"
