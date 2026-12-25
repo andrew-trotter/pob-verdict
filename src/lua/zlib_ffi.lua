@@ -7,7 +7,8 @@ unsigned long compressBound(unsigned long sourceLen);
 int uncompress(uint8_t *dest, unsigned long *destLen, const uint8_t *source, unsigned long sourceLen);
 ]]
 local found, z = pcall(ffi.load, "zlib1")
-if not found then z = ffi.load("z") end
+if not found then found, z = pcall(ffi.load, "z") end
+if not found then z = ffi.load("libz.so.1") end -- Linux without zlib's development files
 
 function Deflate(data)
 	local n = ffi.new("unsigned long[1]", z.compressBound(#data))

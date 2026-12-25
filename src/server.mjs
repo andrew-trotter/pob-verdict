@@ -30,7 +30,7 @@ Start with pob_load_build (PoB code, pobb.in link or file) or pob_new_build, the
 - Damage depends on the enemy and the config. conditions_off in pob_summary lists the situations the build is made for that PoB leaves off: ask which ones are real, then pass the same config, enemy and objective to every call. A player who fires one shot and waits: objective DamagePerUse.
 - 0 in PoB is not useless: it does not count clear, recovery on kill, leech, freezing as a defence or what a new line does. Say so, and never advise dropping what good players keep because PoB gives it nothing.
 - Lead with gains that change nothing else: pob_gear_score, then pob_trade_search, which gives a link per slot whose weighted sum is the gain for this build. Copy links exactly. When the player copies the results page, pob_rank_listings clipboard=true says which one to buy.
-- Gains do not add up: test the final combination in one pob_what_if scenario before quoting it. pob_explain says why.
+- Gains do not add up: pob_plan_upgrades finds what is best together, and pob_verify recomputes a final plan in full before you quote it. pob_explain says why.
 - What the best players do: pob_meta clipboard=true gives the page to open and compares the codes the player copies.
 - Never fetch the trade site or poe.ninja, never quote a price.
 - Only pob_apply and pob_config set change the build: ask first. pob_undo takes a change back.
@@ -270,6 +270,7 @@ function oldPobOnce(name, out) {
 }
 // A newer PoB Verdict, when there is one (looked up at most once an hour, never waited for long)
 async function newerServer() {
+  if (process.platform !== "win32") return {}; // the installer is for Windows; docs/LINUX.md says how this copy is updated
   const found = await latest("server").catch(() => null);
   return found && compareVersions(found.version, VERSION) > 0 ? { pob_verdict_update: `PoB Verdict ${found.version} is out (this is ${VERSION}). Tell the player and offer to update it for them: once they agree, run in PowerShell: irm https://raw.githubusercontent.com/Swih/pob-verdict/main/install.ps1 | iex, then they open a new conversation. When you cannot run commands, they do: https://github.com/Swih/pob-verdict#update` } : {};
 }
@@ -865,6 +866,45 @@ async function withSafePlan({ method, ...a }, plan) {
     ...plan,
   };
 }
+
+tool("pob_verify", {
+  title: "Recheck a plan in full",
+  description: "Makes one scenario for real in PoB, saves it, opens the save and computes it in full, then puts the build back. Run it on the final plan before quoting its numbers: says where the fast simulation of the other tools was off.",
+  inputSchema: { scenario: z.record(z.string(), z.unknown()).pipe(scenario).describe("As in pob_what_if"), constraints },
+  annotations: RO,
+}, async (a) => engine.call("verify", a, { timeoutMs: 120_000 }));
+
+const upgradeOption = strict({
+  label: z.string().max(100).optional(),
+  price: z.number().min(0).optional().describe("In one currency for all"),
+  exclusive: z.string().max(60).optional().describe("At most one option per name"),
+  equip: equipList.optional(),
+  unequip: z.array(z.string()).max(20).optional(),
+  gems: z.array(z.record(z.string(), z.unknown())).max(10).pipe(z.array(gemChange).max(10)).optional().describe("As in pob_what_if"),
+  allocate: z.array(z.number().int()).optional(),
+  deallocate: z.array(z.number().int()).optional(),
+});
+tool("pob_plan_upgrades", {
+  title: "Best combination of upgrades",
+  description: "Finds the items, support swaps and passives that are best together, under constraints and a budget: changes weak alone can be strong together. The best plans are rechecked in full.",
+  inputSchema: {
+    options: z.array(upgradeOption).max(60).optional().describe("Changes to choose from; two for one slot exclude each other"),
+    supports: z.number().int().min(1).max(12).optional().describe("Also try this many best supports in place of the main skill's"),
+    passives: z.number().int().min(1).max(30).optional().describe("Also try this many best passives, with unspent points"),
+    extra_points: z.number().int().min(0).max(30).optional().describe("Points beyond the unspent ones"),
+    budget: z.number().min(0).optional().describe("Most the prices may add up to"),
+    max_changes: z.number().int().min(1).max(8).optional().describe("Default 4"),
+    objective,
+    enemy,
+    config: configOpt,
+    constraints,
+    defence_tolerance_pct: z.number().min(0).max(100).optional().describe("% Life, ES and EHP may drop (default 0)"),
+    exclude_lineage: z.boolean().optional(),
+    limit: z.number().int().min(1).max(8).optional().describe("Default 3"),
+    time_budget_s: z.number().min(5).max(200).optional().describe("Default 45"),
+  },
+  annotations: RO,
+}, async (a) => engine.call("plan_upgrades", a, { timeoutMs: ((a.time_budget_s ?? 45) + 90) * 1000 }));
 
 tool("pob_undo", {
   title: "Undo the last change",

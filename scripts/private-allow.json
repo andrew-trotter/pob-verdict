@@ -1,0 +1,16 @@
+{
+  "about": "Reviewed exceptions of scripts/check-private.mjs, by SHA-256. Only the owner adds one (AGENTS.md). These were published upstream before the fork.",
+  "allowed": {
+    "4308a3c1ace062f1fa3e0fb3021728d224e638d039413446915caeff0fa3f0d8": "image or video (can show a character or account name): docs/banner.jpg",
+    "f63689a7ae1b895f5a52ab98fe75fd316db4a737a3123b352532395c54a65ec2": "Path of Building code: evals/combined-plan/prompt.md, evals/copied-page/prompt.md, evals/crit-question/prompt.md, evals/defence-respec/prompt.md, evals/fixtures/fireball-sorceress.txt, evals/real-boss-dps/prompt.md, evals/support-gem/prompt.md, evals/weapon-choice/prompt.md",
+    "a140616c2583da0691508e423d27f00b7cfccdab08a38b9b16afdc0d2c24c3ad": "image or video (can show a character or account name): icon.png",
+    "69fdca87edd17cee21ca2e79fc2ff671d644603c3dc27167430f3cd3dbab7ba8": "email address: pob-shim/LICENSE-PathOfBuilding.md",
+    "dc6dd82035bfbe7a72bd65af7c5a938b7e9e4dc43dbc7faf592cb7d865b6b668": "link to a build: tests/codes.test.mjs",
+    "79568747f0c55851b538f54868839e75dd5f57ae7e424a56367e6744b04b8a6e": "link to a build: tests/codes.test.mjs",
+    "94be4c3044411a62e3e17f99f5968358eaecbf622a1ba4d724b07df02017a143": "link to a build: tests/codes.test.mjs",
+    "fa2d3e78040db4926c517949c1961e52e0f4ea019e0273732a895863fdc2b276": "link to a build: tests/codes.test.mjs",
+    "026995c769f7e35b14f88e6f4e965f58eaf62c1e6bfd675719a1e301aec202cf": "link to a build: tests/codes.test.mjs",
+    "bcd7ca548be803c073eaed871c15c0eb41d57a0617960182d86ff51ee1125e58": "link to a build: tests/codes.test.mjs",
+    "870988a5878bb362afcceb5a7af756e48bbf1cc77965374558018d06ce57557c": "link to a build: tests/codes.test.mjs"
+  }
+}

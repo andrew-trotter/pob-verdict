@@ -47,14 +47,14 @@ test("lists the curated tools and the audit prompt", async () => {
   const { tools } = await client.listTools();
   const names = tools.map((t) => t.name).sort();
   assert.deepEqual(names, ["pob_apply", "pob_compare_builds", "pob_compare_gear", "pob_config", "pob_craft_item", "pob_explain", "pob_export", "pob_find_items",
-    "pob_gear_score", "pob_get_items", "pob_get_skills", "pob_jewel_sockets", "pob_leveling", "pob_load_build", "pob_mechanics", "pob_meta", "pob_new_build", "pob_optimize_tree", "pob_orb_value", "pob_rank_listings", "pob_rank_mods", "pob_rank_uniques", "pob_search_tree", "pob_status",
-    "pob_suggest_gems", "pob_suggest_nodes", "pob_summary", "pob_trade_search", "pob_undo", "pob_update", "pob_weapon_sets", "pob_what_if", "pob_worth"]);
+    "pob_gear_score", "pob_get_items", "pob_get_skills", "pob_jewel_sockets", "pob_leveling", "pob_load_build", "pob_mechanics", "pob_meta", "pob_new_build", "pob_optimize_tree", "pob_orb_value", "pob_plan_upgrades", "pob_rank_listings", "pob_rank_mods", "pob_rank_uniques", "pob_search_tree", "pob_status",
+    "pob_suggest_gems", "pob_suggest_nodes", "pob_summary", "pob_trade_search", "pob_undo", "pob_update", "pob_verify", "pob_weapon_sets", "pob_what_if", "pob_worth"]);
   assert.match(client.getInstructions() ?? "", /^Path of Exile 2 build analysis/);
   assert.ok(tools.every((t) => t.annotations && typeof t.annotations.readOnlyHint === "boolean" && t.title), "every tool has a title and annotations");
   // Definitions go with every request: keep them lean (1,400 characters of them are the additionalProperties: false that stop a misspelled argument)
   const defs = JSON.stringify(tools);
   assert.ok(!defs.includes("9007199254740991") && !defs.includes("$schema"), "no SDK filler in the tool definitions");
-  assert.ok(defs.length < 37_000, `tool definitions grew to ${defs.length} characters`);
+  assert.ok(defs.length < 40_000, `tool definitions grew to ${defs.length} characters`);
   const { prompts } = await client.listPrompts();
   assert.deepEqual(prompts.map((p) => p.name).sort(), ["audit_build", "decide_gear"]);
 });
@@ -1471,7 +1471,7 @@ test("an old PoB or PoB Verdict: the player is told with the first result, whate
   const c = await startServer({ POB_MCP_DATA_DIR: dir, POB_MCP_POB_DIR: "" }); // the PoB installed on this PC
   try {
     const first = await call("pob_new_build", { class: "Ranger" }, c);
-    if (/is not installed on this PC/.test(first.error ?? "")) return t.skip("no Path of Building installed");
+    if (/is not installed on this PC|No Path of Building \(PoE2\) source here/.test(first.error ?? "")) return t.skip("no Path of Building installed");
     assert.match(first.pob_advice, /^Tell the player first: .* 99\.0\.0 is out.*Offer to update it for them now/);
     assert.match(first.pob_verdict_update, /^PoB Verdict 98\.0\.0 is out.*offer to update it for them.*install\.ps1 \| iex/);
     const second = await call("pob_summary", {}, c);

@@ -37,7 +37,8 @@
     "node": ">=20"
   },
   "os": [
-    "win32"
+    "win32",
+    "linux"
   ],
   "scripts": {
     "start": "node src/server.mjs",
