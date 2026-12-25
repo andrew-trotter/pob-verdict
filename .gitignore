@@ -3,3 +3,15 @@ node_modules/
 evals/results/
 dist/
 .install.lock/
+
+# Player data never goes in this repository (AGENTS.md)
+*.build
+*.pob
+*.pob2
+*.seb1
+/builds/
+/characters/
+/reports/
+/private/
+.env
+.env.*
